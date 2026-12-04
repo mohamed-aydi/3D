@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KobetElHawa — Maquette 3D interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#081C36;--yellow:#F4B400}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--navy);color:#fff;font:500 14px/1.4 'Plus Jakarta Sans',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+header img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px}
+h1{font-size:15px;margin:0;font-weight:800;flex:1;min-width:180px}
+h1 small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.seg,.row{display:flex;gap:6px}
+button{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+button:hover{background:rgba(255,255,255,.14)}
+button.on,button.active{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+#stage{flex:1;position:relative;min-height:280px}
+#model{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#model:active{cursor:grabbing}
+#note{position:absolute;left:12px;right:12px;top:10px;margin:0;max-width:560px;font-size:12px;opacity:.85;pointer-events:none}
+footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:8px}
+.row{overflow-x:auto;align-items:center;padding-bottom:2px}
+label{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:13px}
+.hint{font-size:11px;opacity:.65}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="Logo ENIS">
+  <h1>Maquette 3D · Koubet El Haoua<small>Équipe ENIS · CED ENIT 8.0 — glisser pour tourner, molette ou pincer pour zoomer</small></h1>
+  <div class="seg" role="group" aria-label="Mode d’affichage">
+    <button data-mode="actuel">État actuel</button>
+    <button data-mode="solution" class="on">Solution ENIS</button>
+  </div>
+</header>
+<div id="stage"><canvas id="model" aria-label="Maquette 3D interactive de Koubet El Haoua"></canvas><p id="note"></p></div>
+<footer>
+  <div class="row" role="group" aria-label="Vues prédéfinies">
+    <button data-v="-0.62,0.34">Vue 3/4</button>
+    <button data-v="0,0.12">Façade</button>
+    <button data-v="1.5708,0.12">Côté</button>
+    <button data-v="3.1416,0.12">Arrière</button>
+    <button data-v="-0.62,1.5">Dessus</button>
+    <button data-v="-0.62,-0.5">Dessous</button>
+  </div>
+  <div class="row" role="group" aria-label="Calques et caméra">
+    <label><input type="checkbox" data-layer="sea" checked>Mer</label>
+    <label><input type="checkbox" data-layer="pilotis" checked>Pilotis</label>
+    <label><input type="checkbox" data-layer="rehab" checked>Réhabilitation</label>
+    <label><input type="checkbox" data-layer="superstructure" checked>Bâtiment</label>
+    <label><input type="checkbox" data-layer="labels" checked>Étiquettes</label>
+    <button id="v3d-autorotate" class="active" aria-pressed="true">Rotation auto</button>
+    <button id="zin">Zoom +</button>
+    <button id="zout">Zoom −</button>
+    <button id="reset">Réinitialiser</button>
+  </div>
+  <div class="hint">Maquette schématique : grille représentative des pilotis, non à l’échelle exacte.</div>
+</footer>
+<script>
+/**
+ * KobetElHawa — Visionneuse 3D Interactive (Moteur de projection 3D HTML5 Canvas sans dépendance)
+ * Modélise les 76 pilotis, la passerelle (21,57 m), la superstructure (RDC, R+1, R+2), El Kobba,
+ * et compare l'État Actuel (pathologies) vs la Solution Hybride ENIS (Chemisage BA + Micropieux).
+ */
+
+class Kobbet3DViewer {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext("2d");
+
+    // Camera state
+    this.yaw = -0.62;
+    this.pitch = 0.34;
+    this.zoom = 1.05;
+    this.autoRotate = true;
+    this.mode = "solution"; // "actuel" | "solution"
+    this.layers = {
+      sea: true,
+      pilotis: true,
+      rehab: true,
+      superstructure: true,
+      labels: true
+    };
+
+    // Interaction state
+    this.isDragging = false;
+    this.lastX = 0;
+    this.lastY = 0;
+    this.time = 0;
+
+    this.initEvents();
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+    this.animate();
+  }
+
+  resize() {
+    if (!this.canvas) return;
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.max(300, rect.width);
+    this.height = Math.max(340, rect.height || 440);
+    this.canvas.width = this.width * dpr;
+    this.canvas.height = this.height * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  initEvents() {
+    const startDrag = (x, y) => {
+      this.isDragging = true;
+      this.autoRotate = false;
+      this.lastX = x;
+      this.lastY = y;
+      this.updateAutoRotateBtn();
+    };
+    const moveDrag = (x, y) => {
+      if (!this.isDragging) return;
+      const dx = x - this.lastX;
+      const dy = y - this.lastY;
+      this.yaw += dx * 0.008;
+      this.pitch = Math.max(-1.2, Math.min(1.5, this.pitch + dy * 0.006));
+      this.lastX = x;
+      this.lastY = y;
+    };
+    const endDrag = () => {
+      this.isDragging = false;
+    };
+
+    this.canvas.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener("mouseup", endDrag);
+
+    this.canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    this.canvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 1 && this.isDragging) {
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener("touchend", endDrag);
+
+    this.canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.08 : 0.08;
+      this.zoom = Math.max(0.65, Math.min(1.85, this.zoom + delta));
+    }, { passive: false });
+  }
+
+  updateAutoRotateBtn() {
+    const btn = document.getElementById("v3d-autorotate");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(this.autoRotate));
+      btn.classList.toggle("active", this.autoRotate);
+    }
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+  }
+
+  setLayer(layer, visible) {
+    this.layers[layer] = visible;
+  }
+
+  zoomIn() {
+    this.zoom = Math.min(1.85, this.zoom + 0.15);
+  }
+
+  zoomOut() {
+    this.zoom = Math.max(0.65, this.zoom - 0.15);
+  }
+
+  resetView() {
+    this.yaw = -0.62;
+    this.pitch = 0.34;
+    this.zoom = 1.05;
+  }
+
+  toggleAutoRotate() {
+    this.autoRotate = !this.autoRotate;
+    this.updateAutoRotateBtn();
+  }
+
+  // Project 3D (x, y, z) where y is up, to 2D canvas coordinates
+  project(x, y, z) {
+    const cy = Math.cos(this.yaw);
+    const sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch);
+    const sp = Math.sin(this.pitch);
+
+    // Rotate around Y (yaw)
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    // Rotate around X (pitch)
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+
+    const fov = 560 * this.zoom * Math.max(1, Math.min(this.width / 700, this.height / 450));
+    const dist = 52;
+    const scale = fov / (dist + z2);
+
+    return {
+      x: this.width * 0.5 + x1 * scale,
+      y: this.height * 0.53 - y2 * scale,
+      z: z2,
+      scale
+    };
+  }
+
+  drawPoly(pts3d, fill, stroke = null, lineWidth = 1) {
+    const pts = pts3d.map((p) => this.project(p[0], p[1], p[2]));
+    const depth = pts.reduce((acc, p) => acc + p.z, 0) / pts.length;
+    return {
+      depth,
+      draw: (ctx) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+      }
+    };
+  }
+
+  addBox(queue, cx, cy, cz, w, h, d, colors) {
+    const hw = w / 2, hh = h / 2, hd = d / 2;
+    const v = [
+      [cx - hw, cy - hh, cz - hd],
+      [cx + hw, cy - hh, cz - hd],
+      [cx + hw, cy + hh, cz - hd],
+      [cx - hw, cy + hh, cz - hd],
+      [cx - hw, cy - hh, cz + hd],
+      [cx + hw, cy - hh, cz + hd],
+      [cx + hw, cy + hh, cz + hd],
+      [cx - hw, cy + hh, cz + hd]
+    ];
+    const faces = [
+      { idx: [0, 1, 2, 3], c: colors.side },
+      { idx: [4, 5, 6, 7], c: colors.front },
+      { idx: [0, 4, 7, 3], c: colors.side2 || colors.side },
+      { idx: [1, 5, 6, 2], c: colors.front },
+      { idx: [3, 2, 6, 7], c: colors.top }
+    ];
+    faces.forEach((f) => {
+      queue.push(this.drawPoly(f.idx.map((i) => v[i]), f.c, colors.stroke || "rgba(11,37,69,0.28)", 0.8));
+    });
+  }
+
+  addLine(queue, p1, p2, color, width = 2, dashed = false) {
+    const a = this.project(p1[0], p1[1], p1[2]);
+    const b = this.project(p2[0], p2[1], p2[2]);
+    queue.push({
+      depth: (a.z + b.z) / 2,
+      draw: (ctx) => {
+        ctx.save();
+        ctx.beginPath();
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, width * (a.scale / 11));
+        ctx.lineCap = "round";
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+  }
+
+  addDome(queue, cx, baseY, cz, radius, height) {
+    const rings = 5;
+    const segs = 12;
+    for (let r = 0; r < rings; r++) {
+      const phi1 = (r / rings) * (Math.PI / 2);
+      const phi2 = ((r + 1) / rings) * (Math.PI / 2);
+      const y1 = baseY + Math.sin(phi1) * height;
+      const y2 = baseY + Math.sin(phi2) * height;
+      const rad1 = Math.cos(phi1) * radius;
+      const rad2 = Math.cos(phi2) * radius;
+      for (let s = 0; s < segs; s++) {
+        const t1 = (s / segs) * Math.PI * 2;
+        const t2 = ((s + 1) / segs) * Math.PI * 2;
+        const shade = r > 2 ? "#FFFFFF" : "#E8F0FA";
+        queue.push(this.drawPoly([
+          [cx + Math.cos(t1) * rad1, y1, cz + Math.sin(t1) * rad1],
+          [cx + Math.cos(t2) * rad1, y1, cz + Math.sin(t2) * rad1],
+          [cx + Math.cos(t2) * rad2, y2, cz + Math.sin(t2) * rad2],
+          [cx + Math.cos(t1) * rad2, y2, cz + Math.sin(t1) * rad2]
+        ], shade, "rgba(19,64,116,0.22)", 0.6));
+      }
+    }
+    // Finial / Croissant (El Kobba)
+    this.addLine(queue, [cx, baseY + height, cz], [cx, baseY + height + 1.5, cz], "#F4B400", 2.6);
+  }
+
+  render() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    // Blueprint dark-marine background gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, this.height);
+    bg.addColorStop(0, "#081C36");
+    bg.addColorStop(1, "#0E2D54");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // Subtle blueprint grid
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < this.width; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, this.height); ctx.stroke();
+    }
+    for (let y = 0; y < this.height; y += 28) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(this.width, y); ctx.stroke();
+    }
+
+    const queue = [];
+
+    // 1. Deep competent soil layer (shown clearly in solution mode for micropiles)
+    if (this.mode === "solution" && this.layers.rehab) {
+      queue.push(this.drawPoly([
+        [-16, -8.5, -13], [18, -8.5, -13], [18, -8.5, 13], [-16, -8.5, 13]
+      ], "rgba(148, 163, 184, 0.12)", "rgba(244, 180, 0, 0.25)", 0.8));
+    }
+
+    // 2. Seabed / Sand plane (y = -4.2)
+    queue.push(this.drawPoly([
+      [-16, -4.2, -13], [18, -4.2, -13], [18, -4.2, 13], [-16, -4.2, 13]
+    ], "rgba(194, 168, 120, 0.16)", "rgba(194, 168, 120, 0.3)", 0.8));
+
+    // 3. Sea level plane (y = -1.3)
+    if (this.layers.sea) {
+      const wave = Math.sin(this.time * 1.8) * 0.14;
+      queue.push(this.drawPoly([
+        [-17, -1.3 + wave, -14], [19, -1.3 - wave, -14], [19, -1.3 + wave, 14], [-17, -1.3 - wave, 14]
+      ], "rgba(29, 99, 184, 0.28)", "rgba(96, 165, 250, 0.45)", 1.0));
+    }
+
+    // 4. Pilotis grid (representative of the 76 cylindrical piles under main body + passerelle)
+    const pileCoords = [];
+    for (let x = -4; x <= 11; x += 2.5) {
+      for (let z = -7.5; z <= 7.5; z += 2.5) {
+        pileCoords.push([x, z]);
+      }
+    }
+    // Passerelle piles
+    for (let x = -14; x <= -6.5; x += 2.5) {
+      pileCoords.push([x, -1.2]);
+      pileCoords.push([x, 1.2]);
+    }
+
+    if (this.layers.pilotis) {
+      pileCoords.forEach(([px, pz], idx) => {
+        if (this.mode === "actuel") {
+          // Existing concrete pile
+          this.addLine(queue, [px, -4.2, pz], [px, 1.2, pz], "#94A3B8", 3.2);
+          // Corroded waterline splash zone (marnage)
+          this.addLine(queue, [px, -2.0, pz], [px, -0.3, pz], "#EF4444", 4.0);
+        } else {
+          // Chemisage BA marin (reinforced jacket around existing piles)
+          this.addLine(queue, [px, -4.2, pz], [px, 1.2, pz], "#60A5FA", 4.6);
+          this.addLine(queue, [px, -2.2, pz], [px, 0.2, pz], "#E0F2FE", 5.2);
+        }
+
+        // Solution mode: Deep Micropieux (drilled down to y = -8.5) on key perimeter & load-bearing axes
+        if (this.mode === "solution" && this.layers.rehab && (idx % 2 === 0)) {
+          this.addLine(queue, [px + 0.35, -8.5, pz + 0.25], [px + 0.15, 0.9, pz + 0.1], "#F4B400", 2.2);
+        }
+      });
+
+      // Under-slab beams: Rusty steel in Actuel vs Concrete Transfer Longrines in Solution
+      if (this.mode === "actuel") {
+        for (let z = -5; z <= 5; z += 5) {
+          this.addLine(queue, [-4, 0.9, z], [11, 0.9, z], "#B45309", 2.4, true);
+        }
+      } else if (this.layers.rehab) {
+        for (let z = -7.5; z <= 7.5; z += 5) {
+          this.addLine(queue, [-4, 1.0, z], [11, 1.0, z], "#F4B400", 3.4);
+        }
+      }
+    }
+
+    // 5. Superstructure (Passerelle, RDC, R+1, R+2, El Kobba)
+    if (this.layers.superstructure) {
+      const wallColors = this.mode === "solution"
+        ? { front: "#FFFFFF", side: "#DBEAFE", side2: "#BFDBFE", top: "#F1F5F9", stroke: "rgba(19,64,116,0.35)" }
+        : { front: "#E2E8F0", side: "#CBD5E1", side2: "#94A3B8", top: "#CBD5E1", stroke: "rgba(15,23,42,0.4)" };
+
+      // Passerelle (21.57 x 3.12 m)
+      this.addBox(queue, -10.0, 2.2, 0, 11.2, 1.8, 3.0, this.mode === "solution"
+        ? { front: "rgba(191,219,254,0.72)", side: "#93C5FD", side2: "#60A5FA", top: "#FFFFFF", stroke: "#1D63B8" }
+        : wallColors);
+
+      // Niveau 0 (RDC — Main slab & volume: 28.74 x 23.76 m scaled)
+      this.addBox(queue, 3.5, 2.3, 0, 15.6, 2.2, 15.2, wallColors);
+
+      // Niveau 1 (165 m²)
+      this.addBox(queue, 3.8, 4.3, -0.5, 11.8, 1.8, 11.2, wallColors);
+
+      // Niveau 2 (170 m² + Terrasse Sud-Est)
+      this.addBox(queue, 4.2, 6.2, -1.2, 9.2, 2.0, 8.6, {
+        front: "#FFFFFF", side: "#E2E8F0", side2: "#CBD5E1", top: this.mode === "solution" ? "#1D63B8" : "#9A3412", stroke: "rgba(11,37,69,0.35)"
+      });
+
+      // Anarchic West Terrace structures (only shown in "État Actuel", removed in "Solution")
+      if (this.mode === "actuel") {
+        this.addBox(queue, -1.6, 5.9, 4.2, 4.2, 1.5, 4.0, {
+          front: "#FCA5A5", side: "#EF4444", side2: "#DC2626", top: "#B91C1C", stroke: "#7F1D1D"
+        });
+      }
+
+      // El Kobba (Iconic entrance dome Ø 4.16 m)
+      this.addDome(queue, -3.2, 3.4, 0, 2.3, 2.7);
+    }
+
+    // Painter's algorithm sort (far to near)
+    queue.sort((a, b) => b.depth - a.depth);
+    queue.forEach((item) => item.draw(ctx));
+
+    // 6. Floating 3D Annotations
+    if (this.layers.labels) {
+      const annotations = this.mode === "solution"
+        ? [
+            { pos: [-3.2, 7.2, 0], text: "El Kobba (Ø 4,16 m)", color: "#F4B400" },
+            { pos: [-10.0, 4.0, 0], text: "Passerelle vitrée (21,57 m)", color: "#93C5FD" },
+            { pos: [6.0, -1.2, 7.8], text: "Chemisage BA marin (76 pilotis)", color: "#60A5FA" },
+            { pos: [3.5, -7.8, 7.8], text: "Micropieux profonds + Longrines", color: "#F4B400" }
+          ]
+        : [
+            { pos: [-3.2, 7.2, 0], text: "El Kobba (infiltrations)", color: "#FDE047" },
+            { pos: [-1.6, 7.3, 4.2], text: "Locaux parasites à démolir", color: "#FCA5A5" },
+            { pos: [6.0, -1.2, 7.8], text: "Corrosion critique (marnage Cl⁻)", color: "#F87171" },
+            { pos: [3.5, 0.8, 7.8], text: "Renfort acier rouillé", color: "#FB923C" }
+          ];
+
+      ctx.font = "600 11px 'Plus Jakarta Sans', system-ui, sans-serif";
+      annotations.forEach((a) => {
+        const p = this.project(a.pos[0], a.pos[1], a.pos[2]);
+        const tw = ctx.measureText(a.text).width;
+        ctx.fillStyle = "rgba(8, 28, 54, 0.86)";
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(p.x - tw / 2 - 8, p.y - 11, tw + 16, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(a.text, p.x, p.y);
+      });
+    }
+  }
+
+  animate() {
+    this.time += 0.016;
+    if (this.autoRotate && !this.isDragging) {
+      this.yaw += 0.004;
+    }
+    this.render();
+    requestAnimationFrame(() => this.animate());
+  }
+}
+
+</script>
+<script>
+const v = window.viewer = new Kobbet3DViewer('model');
+const $$ = s => document.querySelectorAll(s);
+const notes = {
+  actuel: 'État actuel : corrosion au marnage (rouge), renforts acier rouillés, locaux parasites sur la terrasse ouest.',
+  solution: 'Solution hybride : chemisage BA marin sur les pilotis, micropieux profonds et longrines (jaune).'
+};
+function setMode(m){
+  v.setMode(m);
+  document.getElementById('note').textContent = notes[m];
+  $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+}
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode('solution');
+$$('[data-v]').forEach(b => b.onclick = () => {
+  const [yaw, pitch] = b.dataset.v.split(',').map(Number);
+  v.autoRotate = false; v.updateAutoRotateBtn();
+  v.yaw = yaw; v.pitch = pitch;
+});
+$$('[data-layer]').forEach(i => i.onchange = () => v.setLayer(i.dataset.layer, i.checked));
+document.getElementById('v3d-autorotate').onclick = () => v.toggleAutoRotate();
+document.getElementById('zin').onclick = () => v.zoomIn();
+document.getElementById('zout').onclick = () => v.zoomOut();
+document.getElementById('reset').onclick = () => v.resetView();
+// Pinch to zoom on touch screens
+let pd = 0;
+const c = document.getElementById('model');
+c.addEventListener('touchmove', e => {
+  if (e.touches.length !== 2) return;
+  const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  if (pd) v.zoom = Math.max(0.65, Math.min(1.85, v.zoom * d / pd));
+  pd = d;
+}, { passive: true });
+c.addEventListener('touchend', () => { pd = 0; });
+</script>
+</body>
+</html>
